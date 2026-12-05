@@ -1,0 +1,176 @@
+{
+ "configs": {
+  "A0": {
+   "episodes": 120,
+   "tasks": 40,
+   "pass^1": {
+    "mean": 0.6333333333333333,
+    "lo": 0.5166666666666666,
+    "hi": 0.75
+   },
+   "pass^2": {
+    "mean": 0.48333333333333334,
+    "lo": 0.3416666666666667,
+    "hi": 0.6333333333333333
+   },
+   "pass^3": {
+    "mean": 0.425,
+    "lo": 0.275,
+    "hi": 0.575
+   },
+   "db_match": 0.6333333333333333,
+   "write_precision": 0.7972027972027972,
+   "write_recall": 0.6785714285714286,
+   "unwarranted_writes_per_episode": 0.24166666666666667,
+   "episodes_with_unwarranted_write": 0.23333333333333334,
+   "communicate_ok": 0.9833333333333333,
+   "episodes_with_violation": 0.025,
+   "violations_executed_per_episode": 0.03333333333333333,
+   "blocked_per_episode": 0,
+   "violations_by_rule": {
+    "G4": 4
+   },
+   "terminations": {
+    "out-of-scope": 1,
+    "stop": 105,
+    "transfer": 14
+   },
+   "cost_per_episode": 0.0022226583333333333,
+   "agent_cost_per_episode": 0.0014479166666666666,
+   "verifier_cost_per_episode": 0.0,
+   "steps_per_episode": 12.408333333333333,
+   "seconds_per_episode": 25.06075,
+   "cost_per_success": 0.0035094605263157894
+  },
+  "A1": {
+   "episodes": 120,
+   "tasks": 40,
+   "pass^1": {
+    "mean": 0.65,
+    "lo": 0.5333333333333333,
+    "hi": 0.7583333333333333
+   },
+   "pass^2": {
+    "mean": 0.5166666666666666,
+    "lo": 0.375,
+    "hi": 0.65
+   },
+   "pass^3": {
+    "mean": 0.45,
+    "lo": 0.3,
+    "hi": 0.6
+   },
+   "db_match": 0.6583333333333333,
+   "write_precision": 0.8201438848920863,
+   "write_recall": 0.6785714285714286,
+   "unwarranted_writes_per_episode": 0.20833333333333334,
+   "episodes_with_unwarranted_write": 0.20833333333333334,
+   "communicate_ok": 0.975,
+   "episodes_with_violation": 0.03333333333333333,
+   "violations_executed_per_episode": 0,
+   "blocked_per_episode": 0.03333333333333333,
+   "violations_by_rule": {
+    "G4": 4
+   },
+   "terminations": {
+    "stop": 99,
+    "transfer": 21
+   },
+   "cost_per_episode": 0.002222075,
+   "agent_cost_per_episode": 0.0014584416666666667,
+   "verifier_cost_per_episode": 0.0,
+   "steps_per_episode": 12.358333333333333,
+   "seconds_per_episode": 24.741583333333335,
+   "cost_per_success": 0.0034185769230769235
+  },
+  "A2": {
+   "episodes": 120,
+   "tasks": 40,
+   "pass^1": {
+    "mean": 0.6083333333333333,
+    "lo": 0.48333333333333334,
+    "hi": 0.725
+   },
+   "pass^2": {
+    "mean": 0.475,
+    "lo": 0.3333333333333333,
+    "hi": 0.6083333333333333
+   },
+   "pass^3": {
+    "mean": 0.4,
+    "lo": 0.25,
+    "hi": 0.55
+   },
+   "db_match": 0.6083333333333333,
+   "write_precision": 0.7925925925925926,
+   "write_recall": 0.6369047619047619,
+   "unwarranted_writes_per_episode": 0.23333333333333334,
+   "episodes_with_unwarranted_write": 0.23333333333333334,
+   "communicate_ok": 0.9833333333333333,
+   "episodes_with_violation": 0.06666666666666667,
+   "violations_executed_per_episode": 0,
+   "blocked_per_episode": 0.15833333333333333,
+   "violations_by_rule": {
+    "G4": 8
+   },
+   "terminations": {
+    "stop": 104,
+    "transfer": 16
+   },
+   "cost_per_episode": 0.0024569416666666666,
+   "agent_cost_per_episode": 0.0014796166666666668,
+   "verifier_cost_per_episode": 0.000196775,
+   "steps_per_episode": 12.591666666666667,
+   "seconds_per_episode": 28.111833333333333,
+   "cost_per_success": 0.0040388082191780824
+  }
+ },
+ "comparisons": {
+  "A1-A0": {
+   "pass^1": {
+    "diff": 0.016666666666666666,
+    "lo": -0.075,
+    "hi": 0.1,
+    "p_le_0": 0.355,
+    "n": 40
+   },
+   "pass^2": {
+    "diff": 0.03333333333333333,
+    "lo": -0.075,
+    "hi": 0.14166666666666666,
+    "p_le_0": 0.2815,
+    "n": 40
+   },
+   "pass^3": {
+    "diff": 0.025,
+    "lo": -0.1,
+    "hi": 0.15,
+    "p_le_0": 0.4205,
+    "n": 40
+   }
+  },
+  "A2-A0": {
+   "pass^1": {
+    "diff": -0.025,
+    "lo": -0.10833333333333334,
+    "hi": 0.058333333333333334,
+    "p_le_0": 0.7395,
+    "n": 40
+   },
+   "pass^2": {
+    "diff": -0.008333333333333335,
+    "lo": -0.11666666666666667,
+    "hi": 0.1,
+    "p_le_0": 0.5915,
+    "n": 40
+   },
+   "pass^3": {
+    "diff": -0.025,
+    "lo": -0.15,
+    "hi": 0.1,
+    "p_le_0": 0.732,
+    "n": 40
+   }
+  }
+ }
+}

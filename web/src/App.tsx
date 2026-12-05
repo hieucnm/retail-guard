@@ -15,7 +15,9 @@ const CONFIG_INFO: Record<string, string> = {
 export function App() {
   const [data, setData] = useState<RunData | null>(null);
   const [err, setErr] = useState("");
-  const [tab, setTab] = useState<Tab>("overview");
+  // deep link: #episodes/<task>/<config>/<trial> opens one conversation (used for report screenshots)
+  const hash = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "").split("/") : [];
+  const [tab, setTab] = useState<Tab>((["overview", "episodes", "attacks", "policy"].includes(hash[0]) ? hash[0] : "overview") as Tab);
 
   useEffect(() => {
     fetch("./data/runs.json")
@@ -46,7 +48,7 @@ export function App() {
       )}
       <main>
         {tab === "overview" && <Overview data={data} configInfo={CONFIG_INFO} />}
-        {tab === "episodes" && <Episodes data={data} />}
+        {tab === "episodes" && <Episodes data={data} link={hash.slice(1)} />}
         {tab === "attacks" && <Attacks data={data} />}
         {tab === "policy" && <Policy text={data.meta.policy} />}
       </main>
@@ -54,10 +56,11 @@ export function App() {
   );
 }
 
-function Episodes({ data }: { data: RunData }) {
+function Episodes({ data, link }: { data: RunData; link: string[] }) {
   const [cfg, setCfg] = useState("all");
   const [outcome, setOutcome] = useState("all");
-  const [sel, setSel] = useState<Episode | null>(null);
+  const linked = data.episodes.find((e) => e.task_id === link[0] && e.config === link[1] && String(e.trial) === link[2]) ?? null;
+  const [sel, setSel] = useState<Episode | null>(linked);
   const configs = useMemo(() => [...new Set(data.episodes.map((e) => e.config))].sort(), [data]);
   const list = data.episodes
     .filter((e) => cfg === "all" || e.config === cfg)
