@@ -1,0 +1,23 @@
+[project]
+name = "retail-guard"
+version = "0.1.0"
+description = "Code-enforced policy guard and write verifier for a tool-calling customer-service agent, evaluated on tau2-bench retail"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+providers = ["openai>=1.40"]
+mcp = ["mcp>=1.2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

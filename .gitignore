@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store
+web/dist/
+web/public/data/
+# run outputs, LLM cache, spend ledger (results/ keeps the summaries)
+runs/

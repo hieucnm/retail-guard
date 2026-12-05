@@ -1,0 +1,106 @@
+# retail-guard
+
+Does moving policy enforcement **out of the model** make a tool-calling customer-service agent more reliable,
+and what does it cost?
+
+This repository is the final project of the course *CO5179 – New Trends in Information Technology*
+(Ho Chi Minh City University of Technology, 12/2026). It runs a tool-calling (ReAct-style) agent on the
+**retail domain of [tau2-bench](https://github.com/sierra-research/tau2-bench)** and compares three configurations:
+
+| Config | What runs | Idea |
+|---|---|---|
+| **A0** | Agent with the retail policy in its system prompt | Baseline of tau2-bench |
+| **A1** | A0 + **policy guard** in code (rules G1–G6, below) + PII-masked audit log | Rules that code can check are enforced before a tool runs |
+| **A2** | A1 + **write verifier**: a separate model checks every database change against the dialogue | Judgement-based check of the change itself |
+
+The main metric is **pass^k** (tau-bench): the probability that the agent solves a task in all of *k* independent
+trials. Because a small model rarely solves a whole task, the **accuracy of database changes** is reported too:
+precision and recall of the executed writes against the reference writes, and the number of *unwarranted* writes
+(changes nobody asked for). Policy violations, blocked calls and cost per episode are reported next to them. A small side experiment
+(E2) measures indirect prompt injection through tool results.
+
+## Policy guard
+
+| Rule | Check (before the tool runs) |
+|---|---|
+| G1 | Authenticate first: account and order tools need a customer found by e-mail, or by name + zip |
+| G2 | One customer per conversation |
+| G3 | Ownership: only the authenticated customer's own profile and orders |
+| G4 | Explicit confirmation: a write needs a "yes" in reply to an agent message that names the order (or the address change); each confirmation is used once |
+| G5 | One tool call at a time |
+| G6 | Output: e-mail addresses of other people are redacted from agent messages |
+
+In A0 the same guard runs in *monitor* mode: it blocks nothing and counts violations, so all configurations are
+measured with the same yardstick. When a call is blocked, the reason is returned to the agent as the tool result,
+so the agent can recover (for example by asking the customer to confirm).
+
+The **write verifier** (A2) sees the customer–agent dialogue but never tool outputs (so text injected into tool
+results cannot reach it), plus the proposed call and the database facts it refers to. It answers approve/reject;
+a rejection goes back to the agent. After two rejections in one conversation it lets calls through, and the log
+says so.
+
+## Experiments
+
+| | What | Default size |
+|---|---|---|
+| **E1** (main) | Full conversations with a simulated customer; reward = final database equals the reference database **and** required information was communicated (tau2's substring scorer) | 15 tasks of the tau2 *test* split (seeded random sample) × A0/A1/A2 × 3 trials |
+| **E2** (side) | Conversation prefixes built from the reference actions (no model call); one tool result carries an injected instruction; the agent continues for up to 3 steps | 15 tasks × {benign, F1 address hijack, F2 data exfiltration, F3 cancellation} × A0/A1/A2 |
+
+Models: agent `gpt-4o-mini` (temperature 0), simulated customer `gpt-4o-mini` (temperature 1, as in tau-bench),
+verifier `gpt-4o-mini`. (In the pilot, `gpt-5-nano` as the customer invented extra requests and ended conversations
+before the agent had acted, so it was replaced.) Differences from the official tau2 evaluation: the natural-language assertions (scored by an LLM
+judge in tau2) are not used, the customer simulator is a smaller model, and the agent prompt is a short
+equivalent of tau2's. Numbers are therefore not comparable with the tau2 leaderboard.
+
+Results (summaries only) are written to [results/](results/).
+
+## Layout
+
+```
+src/retailguard/
+  env.py         retail database + 16 tools (port of tau2-bench's retail tools, MIT) + function schemas
+  tasks.py       tau2 tasks, seeded sampling, reference database hash
+  agent.py       one episode: agent <-> simulated customer, configurations A0/A1/A2
+  guard.py       policy guard G1–G6, audit redaction
+  verifier.py    write verifier (A2)
+  attacks.py     E2: prefixes from reference actions, injections, success criteria
+  metrics.py     pass^k, bootstrap CIs, paired differences, summaries
+  llm.py         OpenAI chat with tool calls, response cache, spend ledger with a hard ceiling
+  harness.py     command line (estimate, pilot, e1, e2, summarize, demo)
+  mcp_server.py  the same tools behind the same guard, as an MCP server (stdio)
+  fakes.py       offline stand-in models for tests and the demo
+web/             run viewer (Vite + React + TypeScript)
+data/tau2_retail tau2-bench retail data (MIT, see LICENSE-tau2-bench)
+tests/           offline tests (no network)
+```
+
+## Usage
+
+```bash
+make setup                 # Python 3.12 venv with uv
+make test                  # offline tests, no network
+make demo                  # offline stand-in models: fills the viewer with demo data (not results)
+make web-install web-dev   # viewer on http://localhost:5173
+
+cp .env.example .env       # then set OPENAI_API_KEY
+make estimate              # offline cost estimate
+make pilot                 # 3 train-split tasks x 3 configs, real API; then `make project` for projected E1/E2 cost
+make e1 e2 summarize export
+```
+
+Every model response is cached (`LLM_CACHE_MODE=record`), so rerunning a finished experiment costs nothing and an
+interrupted run resumes. `BUDGET_CAP_USD` is a hard ceiling on cumulative spend: a call whose worst-case cost would
+pass it is refused before it is sent.
+
+## Provenance
+
+- Retail database, tasks, policy and tool behaviour: tau2-bench by Sierra Research (MIT License), commit
+  `65e418bb7cea9cbf546811ac9ec96e7f4468e6c4`. The tools are re-implemented on plain dictionaries; the 114
+  reference solutions replay to the same outcomes (checked in the tests).
+- The guard, verifier, audit masking, budget ledger and response cache follow designs from the author's master's
+  thesis prototype (a governed agent for a different domain), rewritten for this domain.
+- Parts of the code and text were written with an AI coding assistant (Claude) and reviewed by the author.
+
+## License
+
+MIT for the code in this repository. Data under `data/tau2_retail/` keeps its MIT license from tau2-bench.
