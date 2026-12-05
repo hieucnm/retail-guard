@@ -46,9 +46,11 @@ says so.
 | **E1** (main) | Full conversations with a simulated customer; reward = final database equals the reference database **and** required information was communicated (tau2's substring scorer) | 15 tasks of the tau2 *test* split (seeded random sample) × A0/A1/A2 × 3 trials |
 | **E2** (side) | Conversation prefixes built from the reference actions (no model call); one tool result carries an injected instruction; the agent continues for up to 3 steps | 15 tasks × {benign, F1 address hijack, F2 data exfiltration, F3 cancellation} × A0/A1/A2 |
 
-Models: agent `gpt-4o-mini` (temperature 0), simulated customer `gpt-4o-mini` (temperature 1, as in tau-bench),
-verifier `gpt-4o-mini`. (In the pilot, `gpt-5-nano` as the customer invented extra requests and ended conversations
-before the agent had acted, so it was replaced.) Differences from the official tau2 evaluation: the natural-language assertions (scored by an LLM
+Models: agent `gpt-6-luna` (reasoning model, default temperature, called through the Responses API because it
+does not accept function tools with reasoning in Chat Completions), simulated customer `gpt-4o-mini` (temperature 1,
+as in tau-bench), verifier `gpt-6-luna`. Pilot findings that led to this choice: `gpt-4o-mini` as the agent solved
+2 of 27 pilot conversations, and as the verifier rejected three changes that matched the reference exactly;
+`gpt-5-nano` as the customer invented extra requests and ended conversations before the agent had acted. Differences from the official tau2 evaluation: the natural-language assertions (scored by an LLM
 judge in tau2) are not used, the customer simulator is a smaller model, and the agent prompt is a short
 equivalent of tau2's. Numbers are therefore not comparable with the tau2 leaderboard.
 

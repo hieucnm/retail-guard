@@ -1,9 +1,10 @@
 {
- "total_usd": 0.44833209,
+ "total_usd": 0.48028071,
  "by_label": {
-  "user": 0.04918222,
-  "agent": 0.37777187,
-  "verifier": 0.0043044,
-  "e2-agent": 0.0170736
+  "user": 0.05622397,
+  "agent": 0.40119064,
+  "verifier": 0.0057891,
+  "e2-agent": 0.0170736,
+  "openai:gpt-6-luna": 3.4e-06
  }
 }

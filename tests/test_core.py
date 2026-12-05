@@ -378,3 +378,14 @@ def test_write_stats():
         {"role": "tool", "content": "BLOCKED by policy guard"},
     ]
     assert write_stats(gold, msgs) == {"executed": 1, "correct": 0, "gold": 1, "unwarranted": 1}
+
+
+def test_responses_conversion():
+    from retailguard.llm import OpenAIResponses
+
+    msgs = [{"role": "system", "content": "S"}, {"role": "assistant", "content": "Hi"}, {"role": "user", "content": "U"},
+            {"role": "assistant", "content": None, "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "f", "arguments": "{}"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": "out"}]
+    ins, items = OpenAIResponses._convert(msgs)
+    assert ins == "S"
+    assert [i.get("type", i.get("role")) for i in items] == ["assistant", "user", "function_call", "function_call_output"]

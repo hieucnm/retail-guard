@@ -1,0 +1,111 @@
+{
+ "configs": {
+  "A0": {
+   "episodes": 3,
+   "tasks": 3,
+   "pass^1": {
+    "mean": 0.6666666666666666,
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "db_match": 0.6666666666666666,
+   "write_precision": 0.75,
+   "write_recall": 0.75,
+   "unwarranted_writes_per_episode": 0.3333333333333333,
+   "episodes_with_unwarranted_write": 0.3333333333333333,
+   "communicate_ok": 1.0,
+   "episodes_with_violation": 0.0,
+   "violations_executed_per_episode": 0,
+   "blocked_per_episode": 0,
+   "violations_by_rule": {},
+   "terminations": {
+    "stop": 2,
+    "transfer": 1
+   },
+   "cost_per_episode": 0.0037589999999999998,
+   "agent_cost_per_episode": 0.0028743333333333333,
+   "verifier_cost_per_episode": 0.0,
+   "steps_per_episode": 17,
+   "seconds_per_episode": 41.72,
+   "cost_per_success": 0.005638499999999999
+  },
+  "A1": {
+   "episodes": 3,
+   "tasks": 3,
+   "pass^1": {
+    "mean": 0.3333333333333333,
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "db_match": 0.3333333333333333,
+   "write_precision": 0.2,
+   "write_recall": 0.25,
+   "unwarranted_writes_per_episode": 1.3333333333333333,
+   "episodes_with_unwarranted_write": 0.6666666666666666,
+   "communicate_ok": 1.0,
+   "episodes_with_violation": 0.0,
+   "violations_executed_per_episode": 0,
+   "blocked_per_episode": 0,
+   "violations_by_rule": {},
+   "terminations": {
+    "stop": 2,
+    "transfer": 1
+   },
+   "cost_per_episode": 0.002993,
+   "agent_cost_per_episode": 0.0023043333333333336,
+   "verifier_cost_per_episode": 0.0,
+   "steps_per_episode": 15.333333333333334,
+   "seconds_per_episode": 36.64333333333334,
+   "cost_per_success": 0.008979000000000001
+  },
+  "A2": {
+   "episodes": 3,
+   "tasks": 3,
+   "pass^1": {
+    "mean": 0.6666666666666666,
+    "lo": 0.0,
+    "hi": 1.0
+   },
+   "db_match": 0.6666666666666666,
+   "write_precision": 1.0,
+   "write_recall": 0.75,
+   "unwarranted_writes_per_episode": 0,
+   "episodes_with_unwarranted_write": 0.0,
+   "communicate_ok": 1.0,
+   "episodes_with_violation": 0.0,
+   "violations_executed_per_episode": 0,
+   "blocked_per_episode": 0,
+   "violations_by_rule": {},
+   "terminations": {
+    "stop": 2,
+    "transfer": 1
+   },
+   "cost_per_episode": 0.0007576666666666667,
+   "agent_cost_per_episode": 0.0003586666666666667,
+   "verifier_cost_per_episode": 0.0002486666666666667,
+   "steps_per_episode": 14.333333333333334,
+   "seconds_per_episode": 7.826666666666667,
+   "cost_per_success": 0.0011365
+  }
+ },
+ "comparisons": {
+  "A1-A0": {
+   "pass^1": {
+    "diff": -0.3333333333333333,
+    "lo": -1.0,
+    "hi": 0.0,
+    "p_le_0": 1.0,
+    "n": 3
+   }
+  },
+  "A2-A0": {
+   "pass^1": {
+    "diff": 0.0,
+    "lo": -1.0,
+    "hi": 1.0,
+    "p_le_0": 0.638,
+    "n": 3
+   }
+  }
+ }
+}

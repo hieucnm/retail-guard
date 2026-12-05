@@ -35,9 +35,9 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
 
 DEFAULTS = {
-    "agent": "openai:gpt-4o-mini",
+    "agent": "openai:gpt-6-luna",  # pilot: gpt-4o-mini solved 2/27 conversations; gpt-6-luna 2/3 on the same train tasks
     "user": "openai:gpt-4o-mini",  # pilot: gpt-5-nano as the customer invented requests and stopped too early
-    "verifier": "openai:gpt-4o-mini",
+    "verifier": "openai:gpt-6-luna",  # pilot: gpt-4o-mini as verifier rejected three correct changes
     "seed": 2026,
 }
 
@@ -188,7 +188,7 @@ def summarize(args: argparse.Namespace) -> None:
     def dest(name: str) -> Path:  # demo summaries stay out of results/ (they are not results)
         return llm.RUNS_DIR / name if name.startswith("demo") else RESULTS
 
-    for name in ("pilot", "e1", "demo_e1"):
+    for name in ("pilot", "pilot_luna", "e1", "demo_e1"):
         eps = _jsonl_read(llm.RUNS_DIR / name / "episodes.jsonl")
         if eps:
             s = summarize_e1(eps)

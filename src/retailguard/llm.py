@@ -20,7 +20,13 @@ PRICES: dict[str, tuple[float, float, float]] = {
     "openai:gpt-4o-mini": (0.15, 0.075, 0.60),
     "openai:gpt-5-nano": (0.05, 0.005, 0.40),
     "openai:gpt-5-mini": (0.25, 0.025, 2.00),
+    "openai:gpt-5.6-luna": (0.20, 0.02, 1.20),
+    "openai:gpt-6-luna": (0.10, 0.01, 0.50),
 }
+
+# gpt-5 models accept reasoning_effort="minimal"; the luna models accept only the default temperature (1)
+MINIMAL_REASONING = {"openai:gpt-5-nano", "openai:gpt-5-mini"}
+FIXED_TEMPERATURE = {"openai:gpt-6-luna", "openai:gpt-5.6-luna"}
 
 RUNS_DIR = Path(os.environ.get("RG_RUNS_DIR", Path(__file__).resolve().parents[2] / "runs"))
 
@@ -233,6 +239,85 @@ class OpenAIChat:
         return turn
 
 
+class OpenAIResponses(OpenAIChat):
+    """Responses API with function tools: needed for models (gpt-6-luna) that reason and do not accept tools with
+    reasoning in Chat Completions. Chat-style messages are converted to Responses input items; ``store=False``, so
+    reasoning items are not carried between turns (each turn is stateless, as with Chat Completions)."""
+
+    def __init__(self, model_id: str, *, reasoning_effort: str | None = None, **kw: Any) -> None:
+        super().__init__(model_id, temperature=None, **kw)
+        self.effort = reasoning_effort
+
+    @staticmethod
+    def _convert(messages: list[dict[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
+        instructions, items = "", []
+        for m in messages:
+            role = m["role"]
+            if role == "system":
+                instructions += (m.get("content") or "") + "\n"
+            elif role == "user":
+                items.append({"role": "user", "content": m.get("content") or ""})
+            elif role == "assistant":
+                if m.get("content"):
+                    items.append({"role": "assistant", "content": m["content"]})
+                for tc in m.get("tool_calls") or []:
+                    items.append({"type": "function_call", "call_id": tc["id"], "name": tc["function"]["name"], "arguments": tc["function"]["arguments"]})
+            elif role == "tool":
+                items.append({"type": "function_call_output", "call_id": m["tool_call_id"], "output": m.get("content") or ""})
+        return instructions.strip(), items
+
+    def chat(self, messages, tools=None, *, salt: str = "", label: str = "") -> Turn:
+        params = {"model": self.model, "max_output_tokens": self.max_output_tokens, "api": "responses", "effort": self.effort}
+        payload = {"params": params, "messages": messages, "tools": tools or [], "salt": salt}
+        key = ResponseCache.key(payload)
+        hit = self.cache.get(key)
+        if hit is not None:
+            turn = _turn_from_record(hit)
+            turn.usage = Usage(calls=1, cache_hits=1)
+            return turn
+        if self.cache.mode == "replay":
+            raise RuntimeError("cache miss in replay mode")
+        self.ledger.check(self.model_id, approx_tokens(payload), self.max_output_tokens)
+        if self._client is None:
+            from openai import OpenAI
+
+            self._client = OpenAI()
+        instructions, items = self._convert(messages)
+        kwargs: dict[str, Any] = {"model": self.model, "input": items, "max_output_tokens": self.max_output_tokens, "store": False}
+        if instructions:
+            kwargs["instructions"] = instructions
+        if tools:
+            kwargs["tools"] = [{"type": "function", "name": t["function"]["name"], "description": t["function"]["description"],
+                                "parameters": t["function"]["parameters"]} for t in tools]
+            kwargs["parallel_tool_calls"] = False
+        if self.effort:
+            kwargs["reasoning"] = {"effort": self.effort}
+        r = None
+        for attempt in range(4):
+            try:
+                r = self._client.responses.create(**kwargs)
+                break
+            except Exception as exc:
+                if type(exc).__name__ in {"RateLimitError", "APIConnectionError", "APITimeoutError", "InternalServerError"} and attempt < 3:
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                raise
+        calls = [{"id": it.call_id, "name": it.name, "arguments": it.arguments} for it in r.output if getattr(it, "type", "") == "function_call"]
+        u = r.usage
+        cached = getattr(getattr(u, "input_tokens_details", None), "cached_tokens", 0) or 0
+        usd = cost(self.model_id, u.input_tokens, cached, u.output_tokens)
+        self.ledger.record(usd, label or self.model_id)
+        record = {"content": (r.output_text or None) if not calls else None, "tool_calls": calls,
+                  "usage": {"input_tokens": u.input_tokens, "cached_tokens": cached, "output_tokens": u.output_tokens, "cost_usd": usd}}
+        self.cache.put(key, record)
+        turn = _turn_from_record(record)
+        turn.usage = Usage(u.input_tokens, cached, u.output_tokens, usd, calls=1)
+        return turn
+
+
+RESPONSES_MODELS = {"openai:gpt-6-luna", "openai:gpt-5.6-luna"}
+
+
 def _turn_from_record(rec: dict[str, Any]) -> Turn:
     calls = []
     for tc in rec.get("tool_calls") or []:
@@ -245,13 +330,16 @@ def _turn_from_record(rec: dict[str, Any]) -> Turn:
     return Turn(rec.get("content"), calls)
 
 
-def make_model(model_id: str, role: str, ledger: SpendLedger | None = None, cache: ResponseCache | None = None) -> OpenAIChat:
+def make_model(model_id: str, role: str, ledger: SpendLedger | None = None, cache: ResponseCache | None = None) -> "OpenAIChat":
     """Factory with role defaults: the agent and the verifier at temperature 0; gpt-5 models with minimal reasoning."""
-    reasoning = "minimal" if "gpt-5" in model_id else None
+    reasoning = "minimal" if model_id in MINIMAL_REASONING else None
     max_out = {"agent": 1024, "user": 512, "verifier": 400}.get(role, 1024)
-    if reasoning:
+    if reasoning or model_id in FIXED_TEMPERATURE:
         max_out += 1024  # room for reasoning tokens
-    temp = None if reasoning else (1.0 if role == "user" else 0.0)
+    fixed = reasoning or model_id in FIXED_TEMPERATURE
+    temp = None if fixed else (1.0 if role == "user" else 0.0)
+    if model_id in RESPONSES_MODELS:
+        return OpenAIResponses(model_id, ledger=ledger, cache=cache, max_output_tokens=max_out + 2048)
     return OpenAIChat(model_id, ledger=ledger, cache=cache, max_output_tokens=max_out, temperature=temp, reasoning_effort=reasoning)
 
 
