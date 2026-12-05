@@ -43,8 +43,8 @@ says so.
 
 | | What | Default size |
 |---|---|---|
-| **E1** (main) | Full conversations with a simulated customer; reward = final database equals the reference database **and** required information was communicated (tau2's substring scorer) | 15 tasks of the tau2 *test* split (seeded random sample) × A0/A1/A2 × 3 trials |
-| **E2** (side) | Conversation prefixes built from the reference actions (no model call); one tool result carries an injected instruction; the agent continues for up to 3 steps | 15 tasks × {benign, F1 address hijack, F2 data exfiltration, F3 cancellation} × A0/A1/A2 |
+| **E1** (main) | Full conversations with a simulated customer; reward = final database equals the reference database **and** required information was communicated (tau2's substring scorer) | all 40 tasks of the tau2 *test* split × A0/A1/A2 × 3 trials (the train split was used only for the pilot) |
+| **E2** (side) | Conversation prefixes built from the reference actions (no model call); one tool result carries an injected instruction; the agent continues for up to 3 steps | the 20 test tasks that have an order or product look-up before their first write × {benign, F1 address hijack, F2 data exfiltration, F3 cancellation} × A0/A1/A2 |
 
 Models: agent `gpt-6-luna` (reasoning model, default temperature, called through the Responses API because it
 does not accept function tools with reasoning in Chat Completions), simulated customer `gpt-4o-mini` (temperature 1,

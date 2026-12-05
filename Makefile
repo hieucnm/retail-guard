@@ -26,10 +26,10 @@ project:
 	$(RG) project
 
 e1:
-	$(RG) e1 --n-tasks 15 --trials 3
+	$(RG) e1 --n-tasks 40 --trials 3
 
 e2:
-	$(RG) e2 --n-tasks 15
+	$(RG) e2 --n-tasks 40
 
 summarize:
 	$(RG) summarize
